@@ -14,11 +14,16 @@ jobs:
       - name: Configura MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Compila DPLHook
-        run: msbuild DPLHook.sln /p:Configuration=Release /p:Platform=x86
+      - name: Trova e compila DPLHook
+        shell: pwsh
+        run: |
+          $sln = Get-ChildItem -Recurse -Filter "*.sln" | Select-Object -First 1
+          if (-not $sln) { Write-Error "File .sln non trovato nel repository!"; exit 1 }
+          Write-Host "Compilazione di: $($sln.FullName)"
+          msbuild $sln.FullName /p:Configuration=Release /p:Platform=x86 /p:PlatformToolset=v143
 
       - name: Carica file compilato
         uses: actions/upload-artifact@v4
         with:
           name: DPLHook-Kramer
-          path: Release/*
+          path: "**/Release/*.asi"
